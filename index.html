@@ -45,7 +45,7 @@
         <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/20 text-amber-300 border border-amber-500/30">
           %0 Aracı Komisyonu
         </span>
-        <span>2+ hizmette sepette otomatik <strong class="text-white">%10 İndirim</strong> · Kod: <code class="bg-slate-800 px-1.5 py-0.5 rounded text-amber-300 font-semibold">AMZ10</code></span>
+        <span>Şeffaf Sabit USD Fiyat · <strong class="text-white">Güvenli Stripe Ödeme</strong></span>
       </div>
       <div class="hidden md:flex items-center gap-4 text-slate-400 text-xs">
         <span class="flex items-center gap-1"><i data-lucide="shield-check" class="w-3.5 h-3.5 text-emerald-400"></i> amzsells.com · TASOREN LLC (ABD) · Stripe Güvencesiyle</span>
@@ -301,11 +301,6 @@
       <div id="cart-items-container" class="flex-1 overflow-y-auto p-5 space-y-3.5"></div>
 
       <div class="p-5 border-t border-slate-200 bg-slate-50 space-y-4">
-        <div class="flex gap-2">
-          <input id="promo-input" type="text" placeholder="İndirim kodu (örn. AMZ10)" class="flex-1 px-3 py-2 text-xs bg-white border border-slate-200 rounded-lg focus:outline-none focus:border-amber-500 uppercase" />
-          <button id="btn-apply-promo" type="button" class="px-3.5 py-2 text-xs font-bold bg-slate-200 hover:bg-slate-300 text-slate-800 rounded-lg transition">Uygula</button>
-        </div>
-
         <div class="space-y-1.5 text-sm">
           <div class="flex justify-between text-slate-600">
             <span>Ara Toplam</span>
@@ -1458,7 +1453,6 @@
       search: '',
       sort: 'featured',
       cart: [], // { id, title, priceUSD, qty, isBundle }
-      promoCode: null,
       activeDetailId: null,
       selectedPayment: null,
       isSplitPay: false,
@@ -2261,15 +2255,6 @@
         discountRate = 0.10;
         discountLabel = 'Çoklu Hizmet İndirimi (%10)';
       }
-      if (state.promoCode === 'AMZ10' || state.promoCode === 'TASOREN10') {
-        if (discountRate === 0) {
-          discountRate = 0.10;
-          discountLabel = `Kupon İndirimi (${state.promoCode} · %10)`;
-        } else {
-          discountRate = 0.15;
-          discountLabel = `Çoklu Hizmet + ${state.promoCode} (%15)`;
-        }
-      }
 
       const discountUSD = subtotalUSD * discountRate;
       return {
@@ -2541,17 +2526,6 @@
       if (e.target.id === 'cart-drawer-backdrop') closeCartDrawer();
     });
 
-    document.getElementById('btn-apply-promo').addEventListener('click', () => {
-      const val = document.getElementById('promo-input').value.trim().toUpperCase();
-      if (val === 'AMZ10' || val === 'TASOREN10') {
-        state.promoCode = val;
-        renderCart();
-        showToast(`${val} indirim kodu uygulandı!`);
-      } else {
-        showToast('Geçersiz kod. Denemek için AMZ10 yazabilirsiniz.');
-      }
-    });
-
     document.getElementById('btn-start-checkout').addEventListener('click', () => {
       if (state.cart.length === 1 && state.cart[0].qty === 1 && STRIPE_PAYMENT_LINKS[state.cart[0].id]) {
         window.open(STRIPE_PAYMENT_LINKS[state.cart[0].id], '_blank', 'noopener,noreferrer');
@@ -2605,7 +2579,6 @@
       document.getElementById('checkout-success').classList.remove('hidden');
 
       state.cart = [];
-      state.promoCode = null;
       saveCart();
       renderCurrentPage();
     });
